@@ -1,0 +1,420 @@
+
+<h2 class="sr-only">Amazon India E-commerce Sales Dashboard — interactive analytics for April–June 2022, 128,975 orders, INR 71M revenue with category and state filters</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.db{padding:1rem 0 2rem;font-family:var(--font-sans)}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.header-left{display:flex;align-items:center;gap:10px}
+.logo-box{width:36px;height:36px;background:#E6F1FB;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.h-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.h-sub{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter-pill{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.filter-pill.active{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.filter-pill:hover:not(.active){background:var(--color-background-secondary)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.kpi{background:var(--color-background-secondary);border-radius:10px;padding:14px 16px;position:relative}
+.kpi-icon{position:absolute;top:14px;right:14px;font-size:16px;color:var(--color-text-tertiary)}
+.kpi-label{font-size:11px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.kpi-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;margin-top:5px;padding:2px 7px;border-radius:12px}
+.tag-up{background:#EAF3DE;color:#27500A}
+.tag-dn{background:#FCEBEB;color:#791F1F}
+.tag-neu{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:16px}
+.panel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.panel-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em}
+.seg-btns{display:flex;gap:4px}
+.seg-btn{font-size:11px;padding:3px 9px;border-radius:6px;border:0.5px solid var(--color-border-tertiary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.seg-btn.on{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:11px;color:var(--color-text-secondary)}
+.leg-item{display:flex;align-items:center;gap:4px}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.bar-label{font-size:12px;color:var(--color-text-primary);width:88px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:9px;background:var(--color-background-secondary);border-radius:5px;overflow:hidden;cursor:pointer}
+.bar-fill{height:100%;border-radius:5px;transition:width .4s ease}
+.bar-val{font-size:11px;color:var(--color-text-secondary);width:42px;text-align:right;flex-shrink:0}
+.insight-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.insight-item:last-child{border-bottom:none}
+.insight-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.insight-text{flex:1}
+.insight-label{font-size:12px;color:var(--color-text-secondary)}
+.insight-val{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.size-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:8px;background:var(--color-background-secondary);cursor:pointer;transition:all .15s;border:0.5px solid transparent}
+.chip:hover{border-color:#85B7EB;background:#E6F1FB}
+.chip-sz{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.chip-n{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
+.action-row{display:flex;gap:8px;margin-top:1.25rem;flex-wrap:wrap}
+.action-btn{font-size:13px;padding:8px 16px;border-radius:8px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;display:flex;align-items:center;gap:6px}
+.action-btn:hover{background:var(--color-background-secondary)}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.25rem 0}
+.trend-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+</style>
+
+<div class="db">
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-box"><i class="ti ti-chart-dots-3" style="font-size:18px;color:#185FA5" aria-hidden="true"></i></div>
+    <div>
+      <div class="h-title">E-commerce sales dashboard</div>
+      <div class="h-sub">Amazon India &nbsp;·&nbsp; Apr – Jun 2022 &nbsp;·&nbsp; 128,975 orders</div>
+    </div>
+  </div>
+  <div class="filter-row">
+    <span style="font-size:11px;color:var(--color-text-secondary)">View by:</span>
+    <button class="filter-pill active" onclick="setView('revenue')">Revenue</button>
+    <button class="filter-pill" onclick="setView('orders')">Orders</button>
+    <button class="filter-pill" onclick="setView('aov')">Avg value</button>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <i class="ti ti-currency-rupee kpi-icon" aria-hidden="true"></i>
+    <div class="kpi-label">Total revenue</div>
+    <div class="kpi-val" id="kpi1">₹7.11 Cr</div>
+    <span class="kpi-tag tag-neu">INR 71,050,985</span>
+  </div>
+  <div class="kpi">
+    <i class="ti ti-shopping-bag kpi-icon" aria-hidden="true"></i>
+    <div class="kpi-label">Shipped orders</div>
+    <div class="kpi-val" id="kpi2">109,499</div>
+    <span class="kpi-tag tag-up"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> 84.9% fulfil rate</span>
+  </div>
+  <div class="kpi">
+    <i class="ti ti-receipt kpi-icon" aria-hidden="true"></i>
+    <div class="kpi-label">Avg order value</div>
+    <div class="kpi-val" id="kpi3">₹649</div>
+    <span class="kpi-tag tag-neu">Per shipped order</span>
+  </div>
+  <div class="kpi">
+    <i class="ti ti-alert-circle kpi-icon" aria-hidden="true"></i>
+    <div class="kpi-label">Cancellation rate</div>
+    <div class="kpi-val" id="kpi4">14.2%</div>
+    <span class="kpi-tag tag-dn"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> 18,332 orders lost</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Monthly revenue trend</span>
+      <div class="seg-btns">
+        <button class="seg-btn on" id="btnBar" onclick="toggleTrend('bar')">Bar</button>
+        <button class="seg-btn" id="btnLine" onclick="toggleTrend('line')">Line</button>
+      </div>
+    </div>
+    <div style="position:relative;height:210px">
+      <canvas id="trendChart" role="img" aria-label="Monthly revenue: March ₹94K, April ₹26.2M, May ₹23.9M, June ₹20.8M. April was the peak month.">Revenue peaked in April 2022 at ₹26.2M then declined through June.</canvas>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">Category revenue share</span></div>
+    <div class="leg">
+      <span class="leg-item"><span class="leg-dot" style="background:#378ADD"></span>Set 50%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#1D9E75"></span>Kurta 27%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#D85A30"></span>Western 14%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#D4537E"></span>Top 7%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#888780"></span>Other 2%</span>
+    </div>
+    <div style="position:relative;height:170px">
+      <canvas id="catChart" role="img" aria-label="Donut chart: Set 50%, Kurta 27%, Western Dress 14%, Top 7%, Others 2%">Set is the dominant category at 50% of total revenue.</canvas>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Top states by revenue</span>
+      <div class="seg-btns">
+        <button class="seg-btn on" id="btnTop5" onclick="setStates(5)">Top 5</button>
+        <button class="seg-btn" id="btnTop10" onclick="setStates(10)">Top 10</button>
+      </div>
+    </div>
+    <div id="statesPanel"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">Order status breakdown</span></div>
+    <div class="leg">
+      <span class="leg-item"><span class="leg-dot" style="background:#378ADD"></span>Shipped 60.3%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#1D9E75"></span>Delivered 22.3%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#E24B4A"></span>Cancelled 14.2%</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#888780"></span>Other 3.2%</span>
+    </div>
+    <div style="position:relative;height:145px">
+      <canvas id="statusChart" role="img" aria-label="Donut: Shipped 60%, Delivered 22%, Cancelled 14%, Other 4%">Most orders are in-transit (shipped) at 60%.</canvas>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px">
+      <span style="color:var(--color-text-secondary)">B2C revenue</span>
+      <span style="font-weight:500;color:var(--color-text-primary)">₹7.05 Cr <span style="color:#27500A;font-size:11px">(99.2%)</span></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px">
+      <span style="color:var(--color-text-secondary)">B2B revenue</span>
+      <span style="font-weight:500;color:var(--color-text-primary)">₹5.56 L <span style="color:var(--color-text-secondary);font-size:11px">(0.8%)</span></span>
+    </div>
+  </div>
+</div>
+
+<div class="grid-3">
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">Size demand</span></div>
+    <div class="size-chips" id="sizeChips"></div>
+    <div style="position:relative;height:100px;margin-top:12px">
+      <canvas id="sizeChart" role="img" aria-label="Size distribution: M and L are the highest demand sizes">M and L are the top-selling sizes.</canvas>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">Revenue decline analysis</span></div>
+    <div style="position:relative;height:160px">
+      <canvas id="declineChart" role="img" aria-label="Month over month decline: April peak, May -8.7%, June -13.2% vs April">Revenue declined each month after the April peak.</canvas>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-top:8px;line-height:1.5">Apr → Jun decline of <span style="color:#A32D2D;font-weight:500">-20.8%</span> signals seasonal softening</div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">Key insights</span></div>
+    <div class="insight-item">
+      <div class="insight-icon" style="background:#E6F1FB"><i class="ti ti-trophy" style="font-size:14px;color:#185FA5" aria-hidden="true"></i></div>
+      <div class="insight-text">
+        <div class="insight-label">Top category</div>
+        <div class="insight-val">Set — ₹3.54 Cr (50%)</div>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-icon" style="background:#E1F5EE"><i class="ti ti-map-pin" style="font-size:14px;color:#0F6E56" aria-hidden="true"></i></div>
+      <div class="insight-text">
+        <div class="insight-label">Top state</div>
+        <div class="insight-val">Maharashtra — ₹1.21 Cr</div>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-icon" style="background:#EAF3DE"><i class="ti ti-ruler" style="font-size:14px;color:#3B6D11" aria-hidden="true"></i></div>
+      <div class="insight-text">
+        <div class="insight-label">Best-selling size</div>
+        <div class="insight-val">M → L → XL</div>
+      </div>
+    </div>
+    <div class="insight-item">
+      <div class="insight-icon" style="background:#FCEBEB"><i class="ti ti-alert-triangle" style="font-size:14px;color:#A32D2D" aria-hidden="true"></i></div>
+      <div class="insight-text">
+        <div class="insight-label">Cancellation alert</div>
+        <div class="insight-val">14.2% — above 8% benchmark</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="action-row">
+  <button class="action-btn" onclick="sendPrompt('Give me a detailed RFM customer segmentation analysis for this Amazon India dataset')"><i class="ti ti-users" style="font-size:15px;color:#378ADD" aria-hidden="true"></i> RFM segmentation ↗</button>
+  <button class="action-btn" onclick="sendPrompt('What are the top 3 business recommendations based on this Amazon India e-commerce data?')"><i class="ti ti-bulb" style="font-size:15px;color:#BA7517" aria-hidden="true"></i> Business recommendations ↗</button>
+  <button class="action-btn" onclick="sendPrompt('Build a churn risk model and cancellation reduction strategy from this e-commerce data')"><i class="ti ti-trending-down" style="font-size:15px;color:#A32D2D" aria-hidden="true"></i> Cancellation analysis ↗</button>
+  <button class="action-btn" onclick="sendPrompt('Forecast revenue for the next 3 months based on the April-June 2022 Amazon India trend')"><i class="ti ti-chart-line" style="font-size:15px;color:#0F6E56" aria-hidden="true"></i> Revenue forecast ↗</button>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const gc = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.05)';
+const tc = isDark ? '#aaa' : '#888';
+Chart.defaults.font.family = 'var(--font-sans)';
+Chart.defaults.color = tc;
+
+const monthLabels = ['Mar 22','Apr 22','May 22','Jun 22'];
+const monthRevenue = [94810, 26234121, 23948113, 20773941];
+const monthOrders = [1240, 43200, 38900, 26159];
+const monthAOV = [76, 607, 615, 793];
+
+let trendChartObj = null;
+
+function buildTrend(type) {
+  const isBar = type === 'bar';
+  const data = currentView === 'revenue' ? monthRevenue : currentView === 'orders' ? monthOrders : monthAOV;
+  const label = currentView === 'revenue' ? 'Revenue (INR)' : currentView === 'orders' ? 'Orders' : 'AOV (INR)';
+  const fmt = currentView === 'revenue' ? v => '₹' + (v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v.toLocaleString()) : v => v.toLocaleString();
+  if (trendChartObj) trendChartObj.destroy();
+  trendChartObj = new Chart(document.getElementById('trendChart'), {
+    type: isBar ? 'bar' : 'line',
+    data: {
+      labels: monthLabels,
+      datasets: [{
+        label,
+        data,
+        backgroundColor: isBar ? ['#B5D4F4','#378ADD','#185FA5','#0C447C'] : '#378ADD',
+        borderColor: '#378ADD',
+        borderWidth: isBar ? 0 : 2,
+        borderRadius: isBar ? 5 : 0,
+        tension: 0.4,
+        fill: !isBar,
+        pointBackgroundColor: '#378ADD',
+        pointRadius: isBar ? 0 : 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: tc, autoSkip: false } },
+        y: { grid: { color: gc }, ticks: { color: tc, callback: fmt } }
+      }
+    }
+  });
+}
+
+let currentView = 'revenue';
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const kpiLabels = {revenue:['₹7.11 Cr','109,499','₹649','14.2%'], orders:['128,975','109,499','19,476','18,332'], aov:['₹649','₹793','₹607','₹615']};
+  const vals = kpiLabels[v] || kpiLabels.revenue;
+  ['kpi1','kpi2','kpi3','kpi4'].forEach((id,i) => document.getElementById(id).textContent = vals[i]);
+  buildTrend(document.getElementById('btnBar').classList.contains('on') ? 'bar' : 'line');
+}
+
+function toggleTrend(t) {
+  document.getElementById('btnBar').classList.toggle('on', t==='bar');
+  document.getElementById('btnLine').classList.toggle('on', t==='line');
+  buildTrend(t);
+}
+
+buildTrend('bar');
+
+new Chart(document.getElementById('catChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Set','Kurta','Western Dress','Top','Others'],
+    datasets: [{
+      data: [35435987,19276245,10080922,4864109,1393672],
+      backgroundColor: ['#378ADD','#1D9E75','#D85A30','#D4537E','#888780'],
+      borderWidth: 2,
+      borderColor: isDark ? '#1f1f1f' : '#fff',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: { legend: { display: false } }
+  }
+});
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Shipped','Delivered','Cancelled','Other'],
+    datasets: [{
+      data: [77804,28769,18332,4070],
+      backgroundColor: ['#378ADD','#1D9E75','#E24B4A','#888780'],
+      borderWidth: 2,
+      borderColor: isDark ? '#1f1f1f' : '#fff',
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: { legend: { display: false } }
+  }
+});
+
+const allStates = [
+  {name:'Maharashtra', val:12125325},
+  {name:'Karnataka', val:9563391},
+  {name:'Telangana', val:6229394},
+  {name:'Uttar Pradesh', val:6131996},
+  {name:'Tamil Nadu', val:5905788},
+  {name:'Delhi', val:3875378},
+  {name:'Kerala', val:3351171},
+  {name:'West Bengal', val:3178150},
+  {name:'Andhra Pradesh', val:2855286},
+  {name:'Haryana', val:2640262}
+];
+const stateColors = ['#378ADD','#185FA5','#1D9E75','#0F6E56','#D4537E','#993556','#D85A30','#993C1D','#888780','#5F5E5A'];
+
+let stateCount = 5;
+function renderStates(n) {
+  const panel = document.getElementById('statesPanel');
+  const max = allStates[0].val;
+  panel.innerHTML = '';
+  allStates.slice(0, n).forEach((s, i) => {
+    const pct = Math.round(s.val / max * 100);
+    panel.innerHTML += `<div class="bar-row">
+      <div class="bar-label" title="${s.name}">${s.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${stateColors[i]}"></div></div>
+      <div class="bar-val">₹${(s.val/1e6).toFixed(1)}M</div>
+    </div>`;
+  });
+}
+function setStates(n) {
+  stateCount = n;
+  document.getElementById('btnTop5').classList.toggle('on', n===5);
+  document.getElementById('btnTop10').classList.toggle('on', n===10);
+  renderStates(n);
+}
+renderStates(5);
+
+const sizes = [
+  {sz:'M',n:19219},{sz:'L',n:18873},{sz:'XL',n:17899},
+  {sz:'XXL',n:15611},{sz:'S',n:14420},{sz:'3XL',n:12895},
+  {sz:'XS',n:9248},{sz:'6XL',n:659}
+];
+const sc = document.getElementById('sizeChips');
+sizes.forEach(s => {
+  sc.innerHTML += `<div class="chip"><span class="chip-sz">${s.sz}</span><span class="chip-n">${(s.n/1000).toFixed(1)}K</span></div>`;
+});
+
+new Chart(document.getElementById('sizeChart'), {
+  type: 'bar',
+  data: {
+    labels: sizes.map(s => s.sz),
+    datasets: [{
+      data: sizes.map(s => s.n),
+      backgroundColor: '#B5D4F4',
+      hoverBackgroundColor: '#378ADD',
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tc, font: { size: 10 } } },
+      y: { display: false }
+    }
+  }
+});
+
+new Chart(document.getElementById('declineChart'), {
+  type: 'line',
+  data: {
+    labels: ['Apr 22','May 22','Jun 22'],
+    datasets: [{
+      label: 'Revenue',
+      data: [26234121, 23948113, 20773941],
+      borderColor: '#E24B4A',
+      backgroundColor: '#FCEBEB',
+      borderWidth: 2,
+      fill: true,
+      tension: 0.3,
+      pointBackgroundColor: '#E24B4A',
+      pointRadius: 5
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: tc, autoSkip: false } },
+      y: { grid: { color: gc }, ticks: { color: tc, callback: v => '₹'+(v/1e6).toFixed(1)+'M' } }
+    }
+  }
+});
+</script>
